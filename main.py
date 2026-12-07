@@ -1,13 +1,15 @@
-"""FastAPI application entrypoint serving the ESG API and Dashboard UI."""
+"""FastAPI application entrypoint serving the ESG API and dashboard."""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from pathlib import Path
 import sys
 
-_ROOT = str(Path(__file__).resolve().parent.parent)
-if _ROOT not in sys.path:
-    sys.path.insert(0, _ROOT)
+# Ensure project root is importable when launched directly (e.g. `python app/main.py`).
+if __package__ in (None, ""):
+    _root = str(Path(__file__).resolve().parent.parent)
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
@@ -17,9 +19,7 @@ from app.api.routes import router as api_router
 from app.config import BASE_DIR
 from app.db.database import init_db
 
-
 STATIC_DIR = BASE_DIR / "app" / "static"
-STATIC_DIR.mkdir(parents=True, exist_ok=True)
 
 
 @asynccontextmanager
@@ -30,7 +30,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="ESG Sustainability Intelligence Platform",
-    description="Autonomous 12-Agent Multi-Agent AI Platform for BRSR, GRI, IFRS S1/S2, ESRS & GHG Protocol",
+    description="12-agent ESG intelligence platform for BRSR, GRI, IFRS S1/S2, ESRS, and GHG Protocol",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -47,4 +47,4 @@ async def serve_dashboard() -> FileResponse:
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8000)
